@@ -1,4 +1,5 @@
 import React from "react";
+import { Audio, staticFile } from "remotion";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 
 const captions = [
@@ -35,6 +36,8 @@ export const EpisodeOne: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#08090B", overflow: "hidden" }}>
+      <Audio src={staticFile("narration.mp3")} volume={1} />
+      <Audio src={staticFile("ambience.wav")} volume={0.12} />
       <AbsoluteFill style={{ background: "linear-gradient(155deg, #202226 0%, #101114 42%, #030405 100%)", transform: `scale(${pulse})` }} />
       <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 22%, rgba(210,210,210,.16), transparent 34%)" }} />
       <AbsoluteFill style={{ background: vignette }} />
