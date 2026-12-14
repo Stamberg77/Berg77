@@ -1,0 +1,42 @@
+name: Render episode 01
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "package.json"
+      - ".github/workflows/render.yml"
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          npm install
+          python -m pip install edge-tts
+      - name: Generate Brazilian Portuguese narration
+        run: |
+          edge-tts --voice pt-BR-AntonioNeural --rate="-8%" --text "Talvez você esteja cansado. Talvez pense que foi longe demais. Que suas falhas definiram o seu futuro. Mas escute: Deus ainda não desistiu de você. A graça de Cristo continua chamando. Levante-se. Volte para os braços do Pai. A sua história não terminou." --write-media public-narration.mp3
+          mkdir -p public
+          mv public-narration.mp3 public/narration.mp3
+      - name: Render MP4
+        run: npx remotion render src/index.ts DeusAindaNaoDesistiuDeVoce out/episodio-01.mp4
+      - name: Upload finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: episodio-01-deus-ainda-nao-desistiu
+          path: out/episodio-01.mp4
+          if-no-files-found: error
+          retention-days: 14
